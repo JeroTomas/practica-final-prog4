@@ -1,0 +1,21 @@
+# Reporte de Correcciones en el Backend de FoodStore
+
+A continuación, se detalla la lista de modificaciones realizadas para corregir los errores e integrar las pautas solicitadas para el video.
+
+1. ARCHIVO: `requirements.txt`
+   - Líneas corregidas/añadidas: 9 y 10 (al final del archivo).
+   - Acción: Se agregaron las dependencias `mercadopago` y `slowapi`.
+   - Motivo: La app estaba usando el SDK de MercadoPago pero la librería no estaba instalada ni registrada, lo que causaba que fallara el servidor. `slowapi` se añadió para implementar el Rate Limit exigido.
+
+2. ARCHIVO: `app/main.py`
+   - Líneas corregidas/añadidas: 1 a 8
+   - Acción: Se añadieron los imports necesarios para el registro de tiempos, logs, manejo de peticiones y rate limiting. (`time`, `logging`, `Request`, `JSONResponse`, `Limiter`, etc.)
+
+3. ARCHIVO: `app/main.py`
+   - Líneas corregidas/añadidas: 25 a 51 (Aprox. Inmediatamente debajo de la instancia `app = FastAPI(...)`)
+   - Acción: Se implementó todo el código de configuración global de Middlewares y Exception Handlers.
+   - Detalle de la Implementación:
+     - Logs: Se configuró `logging.basicConfig(level=logging.INFO)` para que las peticiones se muestren por la consola.
+     - Rate Limit: Se inicializó `limiter = Limiter(key_func=get_remote_address)` pasándoselo al estado global de la aplicación, y se agregó su exception handler específico.
+     - Timing y Registro por consola: Se creó el middleware `@app.middleware("http") def log_and_time_requests` para que tome el tiempo de inicio, ejecute la petición, y luego reste el tiempo final mostrando en consola: "Metodo Ruta - Timing: 0.0xxx s - Status: 200".
+     - Exception Handler: Se creó el manejador general `@app.exception_handler(Exception)` para capturar y loggear en consola como ERROR cualquier falla del servidor y devolver un mensaje genérico JSON al cliente en caso de error 500, evitando cierres inesperados.
